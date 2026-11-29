@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PiCycle - Ride & Earn Pi</title>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<style>
+body{font-family:Arial;background:#5b2d8e;color:white;text-align:center;padding:20px;margin:0}
+.card{background:white;color:#333;border-radius:20px;padding:20px;margin:15px auto;max-width:400px}
+button{background:#ffcc00;border:none;padding:15px 25px;border-radius:12px;font-weight:bold;font-size:16px;width:100%;margin:8px 0}
+input{width:90%;padding:12px;border-radius:10px;border:1px solid #ccc;margin:8px 0}
+h1{font-size:28px}
+</style>
+</head>
+<body>
+<h1>🚲 PiCycle</h1>
+<p>Ride. Earn. Pay with Pi.</p>
+
+<div class="card">
+<h2>Welcome to PiCycle</h2>
+<p>Rent a bicycle with Pi in Port Harcourt</p>
+<button onclick="login()">Connect Pi Wallet</button>
+<p id="user">Not connected</p>
+</div>
+
+<div class="card">
+<h3>Book a Ride</h3>
+<p>30 mins = 0.5 Pi | 1 Hour = 1 Pi</p>
+<input id="minutes" type="number" placeholder="Minutes e.g. 30">
+<button onclick="pay()">Pay with Pi & Unlock Bike</button>
+<p id="status"></p>
+</div>
+
+<div class="card">
+<p>📍 Location: Port Harcourt, Nigeria</p>
+<p>📞 Support: PiCycle Team</p>
+</div>
+
+<script>
+const Pi = window.Pi;
+Pi.init({ version: "2.0", sandbox: false });
+
+async function login(){
+  try{
+    const auth = await Pi.authenticate(['username','payments'], onIncompletePaymentFound);
+    document.getElementById('user').innerText = "Connected: @" + auth.user.username;
+  }catch(e){ alert("Login failed: "+e.message); }
+}
+
+async function pay(){
+  const mins = document.getElementById('minutes').value || 30;
+  const amount = (mins/60).toFixed(2);
+  document.getElementById('status').innerText = "Creating payment...";
+  try{
+    await Pi.createPayment({
+      amount: parseFloat(amount),
+      memo: "PiCycle Ride - " + mins + " mins",
+      metadata: { minutes: mins }
+    }, {
+      onReadyForServerApproval: (id)=>{ document.getElementById('status').innerText = "Payment ID: "+id+" - Waiting approval"; },
+      onReadyForServerCompletion: (id, tx)=>{ document.getElementById('status').innerText = "Payment Done! Bike Unlocked! TX: "+tx; },
+      onCancel: (id)=>{ document.getElementById('status').innerText = "Payment Cancelled"; },
+      onError: (err)=>{ document.getElementById('status').innerText = "Error: "+err.message; }
+    });
+  }catch(e){ alert(e.message); }
+}
+
+function onIncompletePaymentFound(payment){ console.log("Incomplete", payment); }
+</script>
+</body>
+  </html>
