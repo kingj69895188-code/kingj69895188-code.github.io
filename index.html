@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PiCycle - Ride & Earn Pi</title>
+<title>PiRide - Ride & Earn Pi</title>
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <style>
 body{font-family:Arial;background:#5b2d8e;color:white;text-align:center;padding:20px;margin:0}
@@ -14,11 +14,11 @@ h1{font-size:28px}
 </style>
 </head>
 <body>
-<h1>🚲 PiCycle</h1>
+<h1>🚲 PiRide</h1>
 <p>Ride. Earn. Pay with Pi.</p>
 
 <div class="card">
-<h2>Welcome to PiCycle</h2>
+<h2>Welcome to PiRide</h2>
 <p>Rent a bicycle with Pi in Port Harcourt</p>
 <button onclick="login()">Connect Pi Wallet</button>
 <p id="user">Not connected</p>
@@ -34,7 +34,7 @@ h1{font-size:28px}
 
 <div class="card">
 <p>📍 Location: Port Harcourt, Nigeria</p>
-<p>📞 Support: PiCycle Team</p>
+<p>📞 Support: PiRide Team</p>
 </div>
 
 <script>
@@ -55,7 +55,7 @@ async function pay(){
   try{
     await Pi.createPayment({
       amount: parseFloat(amount),
-      memo: "PiCycle Ride - " + mins + " mins",
+      memo: "PiRide - " + mins + " mins",
       metadata: { minutes: mins }
     }, {
       onReadyForServerApproval: (id)=>{ document.getElementById('status').innerText = "Payment ID: "+id+" - Waiting approval"; },
