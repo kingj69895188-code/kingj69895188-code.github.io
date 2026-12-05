@@ -1,72 +1,87 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PiRide - Ride & Earn Pi</title>
-<script src="https://sdk.minepi.com/pi-sdk.js"></script>
-<style>
-body{font-family:Arial;background:#5b2d8e;color:white;text-align:center;padding:20px;margin:0}
-.card{background:white;color:#333;border-radius:20px;padding:20px;margin:15px auto;max-width:400px}
-button{background:#ffcc00;border:none;padding:15px 25px;border-radius:12px;font-weight:bold;font-size:16px;width:100%;margin:8px 0}
-input{width:90%;padding:12px;border-radius:10px;border:1px solid #ccc;margin:8px 0}
-h1{font-size:28px}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#151515">
+  <meta name="description" content="PiRide — move around Nigeria and pay with Pi.">
+  <title>PiRide — Move with Pi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+  <script defer src="app.js"></script>
 </head>
 <body>
-<h1>🚲 PiRide</h1>
-<p>Ride. Earn. Pay with Pi.</p>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="PiRide home"><span class="brand-mark">π</span><span>Pi<span class="brand-accent">Ride</span></span></a>
+      <button class="wallet-chip" id="connect-wallet" type="button"><span class="status-dot"></span><span id="wallet-label">Connect Pi</span></button>
+    </header>
 
-<div class="card">
-<h2>Welcome to PiRide</h2>
-<p>Rent a bicycle with Pi in Port Harcourt</p>
-<button onclick="login()">Connect Pi Wallet</button>
-<p id="user">Not connected</p>
-</div>
+    <main>
+      <section class="screen active" id="home-screen" aria-labelledby="home-title">
+        <div class="hero">
+          <div class="hero-copy"><span class="eyebrow">YOUR CITY. YOUR RIDE.</span><h1 id="home-title">Move easy.<br><span>Pay with Pi.</span></h1><p>Fast, reliable rides for wherever life takes you.</p>
+            <button class="button button-primary" data-go="ride">Request a ride <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="pin"><span>π</span></div><div class="road-line"></div><div class="mini-car">🚙</div></div>
+        </div>
+        <div class="section-heading"><div><span class="eyebrow">GET THERE YOUR WAY</span><h2>Choose your ride</h2></div><span class="online-pill"><i></i> Drivers online</span></div>
+        <div class="ride-options">
+          <button class="ride-card" data-vehicle="Bike"><span class="ride-emoji">🏍️</span><span class="ride-name">Bike</span><span class="ride-detail">Quick & nimble</span><span class="ride-price">from ₦500</span></button>
+          <button class="ride-card selected" data-vehicle="Keke"><span class="ride-emoji">🛺</span><span class="ride-name">Keke</span><span class="ride-detail">Easy city hops</span><span class="ride-price">from ₦800</span></button>
+          <button class="ride-card" data-vehicle="Car"><span class="ride-emoji">🚗</span><span class="ride-name">Car</span><span class="ride-detail">Ride in comfort</span><span class="ride-price">from ₦1,500</span></button>
+        </div>
+        <div class="home-bottom"><div><span class="eyebrow">PI-POWERED MOBILITY</span><h3>Good trips start here.</h3><p>Request a ride, meet your driver, and keep track of every Pi payment.</p></div><span class="big-pi">π</span></div>
+      </section>
 
-<div class="card">
-<h3>Book a Ride</h3>
-<p>30 mins = 0.5 Pi | 1 Hour = 1 Pi</p>
-<input id="minutes" type="number" placeholder="Minutes e.g. 30">
-<button onclick="pay()">Pay with Pi & Unlock Bike</button>
-<p id="status"></p>
-</div>
+      <section class="screen" id="ride-screen" aria-labelledby="ride-title">
+        <button class="back-link" data-go="home">← Back to home</button>
+        <div class="page-title"><span class="eyebrow">LET'S GET YOU THERE</span><h1 id="ride-title">Request a ride</h1><p>Where should we pick you up?</p></div>
+        <form class="ride-form" id="ride-form">
+          <label class="field"><span>Pickup location</span><span class="input-wrap"><i class="field-dot pickup-dot"></i><input id="pickup" name="pickup" placeholder="e.g. Lekki Phase 1, Lagos" required autocomplete="street-address"></span></label>
+          <div class="route-connector" aria-hidden="true"></div>
+          <label class="field"><span>Destination</span><span class="input-wrap"><i class="field-dot destination-dot"></i><input id="destination" name="destination" placeholder="Where are you going?" required></span></label>
+          <fieldset class="vehicle-field"><legend>Choose your ride</legend><div class="vehicle-picker">
+            <label class="vehicle-choice"><input type="radio" name="vehicle" value="Bike"><span>🏍️ <b>Bike</b></span></label>
+            <label class="vehicle-choice"><input type="radio" name="vehicle" value="Keke" checked><span>🛺 <b>Keke</b></span></label>
+            <label class="vehicle-choice"><input type="radio" name="vehicle" value="Car"><span>🚗 <b>Car</b></span></label>
+          </div></fieldset>
+          <div class="fare-card"><div><span class="eyebrow">ESTIMATED FARE</span><strong id="fare-pi">π 0.80</strong><small>Pi Testnet</small></div><div class="fare-divider"></div><div class="naira-fare"><strong id="fare-naira">₦800</strong><small>Approx. Nigerian Naira</small></div></div>
+          <p class="rate-note">Demo estimate: ₦1,000 = 1 Pi. Final fare may vary by route.</p>
+          <button class="button button-primary button-wide" id="pay-button" type="submit"><span>Pay with Pi Testnet</span><span>→</span></button>
+          <p class="secure-note">🔒 Pi payments are processed securely on Pi Testnet.</p>
+        </form>
+        <div class="notice" id="ride-notice" role="status" hidden></div>
+      </section>
 
-<div class="card">
-<p>📍 Location: Port Harcourt, Nigeria</p>
-<p>📞 Support: PiRide Team</p>
-</div>
+      <section class="screen" id="driver-screen" aria-labelledby="driver-title">
+        <div class="page-title"><span class="eyebrow">DRIVER MODE</span><h1 id="driver-title">Ride requests</h1><p>Manage incoming requests and active trips.</p></div>
+        <div class="driver-summary"><span class="driver-avatar">🚘</span><div><strong>Driver dashboard</strong><small>Demo mode · requests are stored on this device</small></div><span class="online-pill"><i></i> Online</span></div>
+        <div class="request-list" id="request-list"></div>
+        <div class="empty-state" id="driver-empty"><span>🛣️</span><strong>No ride requests yet</strong><p>New requests will show up here.</p><button class="button button-outline" data-go="ride">Create a test request</button></div>
+      </section>
 
-<script>
-const Pi = window.Pi;
-Pi.init({ version: "2.0", sandbox: false });
+      <section class="screen" id="wallet-screen" aria-labelledby="wallet-title">
+        <div class="page-title"><span class="eyebrow">YOUR PI, AT A GLANCE</span><h1 id="wallet-title">Wallet</h1><p>Keep an eye on your ride payments.</p></div>
+        <div class="balance-card"><div class="balance-top"><span>PiRide demo balance</span><span class="testnet-badge">TESTNET</span></div><strong><span>π</span> <b id="wallet-balance">10.00</b></strong><div class="balance-bottom"><span id="wallet-naira">≈ ₦10,000</span><span>Pi Testnet</span></div></div>
+        <div class="history-heading"><h2>Recent activity</h2><span id="history-count">0 transactions</span></div>
+        <div class="history-list" id="history-list"></div>
+        <div class="empty-state history-empty" id="history-empty"><span>🧾</span><strong>No activity yet</strong><p>Your ride payments and completed trips will appear here.</p><button class="button button-outline" data-go="ride">Request your first ride</button></div>
+        <p class="wallet-disclaimer">This is a demo display. Your actual Pi balance lives in your Pi Wallet.</p>
+      </section>
+    </main>
 
-async function login(){
-  try{
-    const auth = await Pi.authenticate(['username','payments'], onIncompletePaymentFound);
-    document.getElementById('user').innerText = "Connected: @" + auth.user.username;
-  }catch(e){ alert("Login failed: "+e.message); }
-}
-
-async function pay(){
-  const mins = document.getElementById('minutes').value || 30;
-  const amount = (mins/60).toFixed(2);
-  document.getElementById('status').innerText = "Creating payment...";
-  try{
-    await Pi.createPayment({
-      amount: parseFloat(amount),
-      memo: "PiRide - " + mins + " mins",
-      metadata: { minutes: mins }
-    }, {
-      onReadyForServerApproval: (id)=>{ document.getElementById('status').innerText = "Payment ID: "+id+" - Waiting approval"; },
-      onReadyForServerCompletion: (id, tx)=>{ document.getElementById('status').innerText = "Payment Done! Bike Unlocked! TX: "+tx; },
-      onCancel: (id)=>{ document.getElementById('status').innerText = "Payment Cancelled"; },
-      onError: (err)=>{ document.getElementById('status').innerText = "Error: "+err.message; }
-    });
-  }catch(e){ alert(e.message); }
-}
-
-function onIncompletePaymentFound(payment){ console.log("Incomplete", payment); }
-</script>
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-item active" data-tab="home"><span>⌂</span><small>Home</small></button>
+      <button class="nav-item" data-tab="ride"><span>＋</span><small>Ride</small></button>
+      <button class="nav-item" data-tab="driver"><span>▣</span><small>Driver</small></button>
+      <button class="nav-item" data-tab="wallet"><span>◉</span><small>Wallet</small></button>
+    </nav>
+    <footer>PiRide <span>·</span> Built for the Pi community <span>·</span> Testnet demo</footer>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
-  </html>
+</html>
