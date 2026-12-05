@@ -1,4 +1,4 @@
-/* PiRide demo client. Driver Mode and Home share STORAGE.rides; the Home active card is derived from the first Requested ride in that exact array. */
+/* Ride for Pi — existing ride, Home active ride, Driver Mode and wallet behavior. */
 (() => {
   'use strict';
   const STORAGE = { rides: 'piride.rides.v1', history: 'piride.history.v1', balance: 'piride.balance.v1' };
@@ -93,7 +93,7 @@
     try {
       if (!initPi() || typeof window.Pi.createPayment !== 'function') throw new Error('Pi payment SDK unavailable');
       if (!connectedUser) await connectPi();
-      await window.Pi.createPayment({ amount: ride.farePi, memo: `PiRide ${ride.vehicle}: ${ride.pickup} to ${ride.destination}`, metadata: { rideId: ride.id } }, {
+      await window.Pi.createPayment({ amount: ride.farePi, memo: `Ride for Pi ${ride.vehicle}: ${ride.pickup} to ${ride.destination}`, metadata: { rideId: ride.id } }, {
         onReadyForServerApproval: (paymentId) => console.info('Approval requires a trusted backend:', paymentId),
         onReadyForServerCompletion: (paymentId, txid) => console.info('Completion requires a trusted backend:', paymentId, txid),
         onCancel: () => showToast('Payment cancelled. Ride request remains active.'),
@@ -112,7 +112,6 @@
     const vehicle = document.querySelector('input[name="vehicle"]:checked')?.value || selectedVehicle;
     const naira = fareNaira(vehicle);
     const ride = { id: window.crypto?.randomUUID ? crypto.randomUUID() : `ride-${Date.now()}`, pickup, destination, vehicle, fareNaira: naira, farePi: naira / NAIRA_PER_PI, status: 'Requested', createdAt: new Date().toISOString() };
-    // Same rides array and piride.rides.v1 storage key consumed by Driver Mode.
     rides.unshift(ride); persist(); renderActiveRide(); renderRides(); $('#ride-notice').hidden = true;
     showScreen('home'); showToast('Ride saved — searching for a driver.');
     if (window.Pi) void tryPiPayment(ride);
